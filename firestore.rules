@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo el dueño (UID de Firebase Auth) puede leer y escribir sus datos.
+    // Reemplazar TU_UID por el User UID de Authentication → Users.
+    match /users/gonzalo {
+      allow read, write: if request.auth != null && request.auth.uid == "TU_UID";
+    }
+    // Todo lo demás, cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
