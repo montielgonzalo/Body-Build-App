@@ -1051,6 +1051,12 @@ function suggest(ex) {
   const parse = k => (logs[k]||[]).map(st => ({ w: parseFloat(st.w)||0, r: parseFloat(st.r)||0 })).filter(st => st.w > 0 && st.r > 0);
   const last = parse(prev[prev.length-1]);
   if (!last.length) return { text:`Registrá peso y reps para recibir sugerencias${lowRec}` };
+  // Más de 6 semanas sin registrar: los pesos viejos no sirven, se recalibra (referencia: último peso)
+  const daysAgo = Math.round((new Date(td) - new Date(keyDate(prev[prev.length-1]))) / 86400000);
+  if (daysAgo > 42) {
+    const lw = Math.max(...last.map(st => st.w));
+    return { text:`Calibración: hace ${daysAgo} días hiciste ${lw} kg. Arrancá más liviano y subí hasta ${ex.hi} reps con 2 en reserva${lowRec}` };
+  }
   const w = Math.max(...last.map(st => st.w));
   const atW = last.filter(st => st.w === w);
   const allTop = last.length >= ex.sets && last.every(st => st.r >= ex.hi);
